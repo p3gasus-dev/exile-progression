@@ -1,16 +1,14 @@
-import { RouteData } from "../../../common/route-processing/types";
 import { buildDataSelector } from "./build-data";
 import { configSelector } from "./config";
 import { requiredGemsSelector } from "./gem";
 import { routeFilesSelector } from "./route-files";
+import type { RouteData } from "common";
 import { selector } from "recoil";
 
 const baseRouteSelector = selector({
   key: "baseRouteSelector",
   get: async ({ get }) => {
-    const { initializeRouteState, parseRoute } = await import(
-      "../../../common/route-processing"
-    );
+    const { initializeRouteState, parseRoute } = await import("common");
 
     const routeFiles = get(routeFilesSelector);
     const buildData = get(buildDataSelector);
@@ -50,9 +48,7 @@ const baseRouteSelector = selector({
 export const routeSelector = selector({
   key: "routeSelector",
   get: async ({ get }) => {
-    const { buildGemSteps, findCharacterGems } = await import(
-      "../../../common/route-processing/gems"
-    );
+    const { buildGemSteps, findCharacterGems, Data } = await import("common");
 
     const baseRoute = get(baseRouteSelector);
     const buildData = get(buildDataSelector);
@@ -73,25 +69,25 @@ export const routeSelector = selector({
         steps: [],
       };
 
-      for (const step of section.steps) {
+      for (const baseStep of section.steps) {
         const gemSteps: RouteData.GemStep[] = [];
+        if (baseStep.type != "fragment_step") continue;
 
-        if (step.type == "fragment_step") {
-          for (const part of step.parts) {
-            if (typeof part !== "string" && part.type === "quest") {
-              gemSteps.push(
-                ...buildGemSteps(
-                  part,
-                  buildData,
-                  requiredGems,
-                  questGems,
-                  vendorGems
-                )
-              );
-            }
+        for (const part of baseStep.parts) {
+          if (typeof part !== "string" && part.type === "quest") {
+            gemSteps.push(
+              ...buildGemSteps(
+                part,
+                buildData,
+                requiredGems,
+                questGems,
+                vendorGems
+              )
+            );
           }
         }
 
+<<<<<<< HEAD
         const isCraftingOnly =
           step.type === "fragment_step" &&
           step.parts.some((p) => typeof p !== "string" && p.type === "crafting") &&
@@ -102,6 +98,28 @@ export const routeSelector = selector({
           (settings.gemsOnly && gemSteps.length === 0) ||
           (!settings.showCraftingRecipes && isCraftingOnly);
         if (!skipStep) buildSection.steps.push(step, ...gemSteps);
+=======
+        const skipStep = settings.gemsOnly && gemSteps.length === 0;
+        if (!skipStep) {
+          const searchString = gemSteps
+            .map((x) => Data.Gems[x.requiredGem.id].name)
+            .join("|");
+
+          let step;
+          if (searchString !== "") {
+            step = structuredClone(baseStep);
+            step.parts.push({
+              type: "copy",
+              text: `"${searchString}"`,
+              side: "tail",
+            });
+          } else {
+            step = baseStep;
+          }
+
+          buildSection.steps.push(step, ...gemSteps);
+        }
+>>>>>>> upstream/main
       }
 
       if (buildSection.steps.length > 0) route.push(buildSection);

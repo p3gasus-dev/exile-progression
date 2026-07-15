@@ -1,5 +1,5 @@
-import { sectionCollapseSelectorFamily } from "../../state/section-collapse";
-import { TaskList, TaskListProps } from "../TaskList";
+import { sectionCollapseFamily } from "../../state/section-collapse";
+import { TaskList, type TaskListProps } from "../TaskList";
 import styles from "./styles.module.css";
 import classNames from "classnames";
 import { useLayoutEffect } from "react";
@@ -18,7 +18,7 @@ interface SectionHolderProps {
 export function SectionHolder({ name, nameBelow, nameRight, items, meta }: SectionHolderProps) {
   const sectionId = `section-${name.replace(/\s+/g, "_")}`;
   const [collapsed, setCollapsed] = useRecoilState(
-    sectionCollapseSelectorFamily(sectionId)
+    sectionCollapseFamily(sectionId)
   );
 
   const scrollToSection = (collapsed: boolean) => {

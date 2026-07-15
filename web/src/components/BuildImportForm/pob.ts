@@ -1,8 +1,13 @@
+<<<<<<< HEAD
 import { Data } from "../../../../common/data";
 import { RouteData } from "../../../../common/route-processing/types";
 import { GameData } from "../../../../common/types";
 import { decodeBase64Url } from "../../utility";
 import { UniqueItem } from "../../state/unique-items";
+=======
+import { decodeBase64Url } from "../../utility";
+import { Data, type GameData, type RouteData } from "common";
+>>>>>>> upstream/main
 import pako from "pako";
 
 // ─── PoB gem ID quirks ────────────────────────────────────────────────────────
