@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { RouteData } from "../../../../common/route-processing/types";
+=======
+import { useAtom } from "jotai";
+>>>>>>> upstream/main
 import { BuildImportForm } from "../../components/BuildImportForm";
 import { GemEditForm } from "../../components/GemEditForm";
 import { MAJOR_GODS, MINOR_GODS } from "../../data/pantheon-data";
@@ -14,6 +18,7 @@ import { uniqueItemsSelector } from "../../state/unique-items";
 import { formStyles } from "../../styles";
 import styles from "./styles.module.css";
 import classNames from "classnames";
+<<<<<<< HEAD
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { useRecoilState, useResetRecoilState } from "recoil";
 
@@ -36,6 +41,19 @@ export default function BuildContainer() {
 
   const [, setPobCode] = useRecoilState(pobCodeAtom);
   const resetPobCode = useResetRecoilState(pobCodeAtom);
+=======
+import { RESET } from "jotai/utils";
+import { gemProgressFamily } from "../../state/gem-progress";
+
+export default function BuildContainer() {
+  const [config, setConfig] = useAtom(configSelector);
+  const [buildData, setBuildData] = useAtom(buildDataSelector);
+  const [requiredGems, setRequiredGems] = useAtom(requiredGemsSelector);
+  const [, setBuildTreesSelector] = useAtom(buildTreesSelector);
+  const [, setGemLinks] = useAtom(gemLinksSelector);
+  const [, setPobCode] = useAtom(pobCodeAtom);
+  const [, clearGemProgress] = useAtom(gemProgressFamily.clear);
+>>>>>>> upstream/main
 
   const [, setUniqueItems] = useRecoilState(uniqueItemsSelector);
   const resetUniqueItems = useResetRecoilState(uniqueItemsSelector);
@@ -57,7 +75,12 @@ export default function BuildContainer() {
           onSubmit={(pobData, pobCode) => {
             setBuildData(pobData.buildData);
             setRequiredGems(pobData.requiredGems);
+<<<<<<< HEAD
             setBuildTrees(pobData.buildTrees);
+=======
+            clearGemProgress();
+            setBuildTreesSelector(pobData.buildTrees);
+>>>>>>> upstream/main
             setGemLinks(pobData.gemLinks);
             setPobCode(pobCode);
             setUniqueItems(pobData.uniqueItems);
@@ -67,6 +90,7 @@ export default function BuildContainer() {
             });
           }}
           onReset={() => {
+<<<<<<< HEAD
             resetBuildData();
             resetRequiredGems();
             resetBuildTrees();
@@ -74,6 +98,14 @@ export default function BuildContainer() {
             resetPobCode();
             resetUniqueItems();
             resetBuildSettings();
+=======
+            setBuildData(RESET);
+            setRequiredGems(RESET);
+            clearGemProgress();
+            setBuildTreesSelector(RESET);
+            setGemLinks(RESET);
+            setPobCode(RESET);
+>>>>>>> upstream/main
           }}
         />
       </div>

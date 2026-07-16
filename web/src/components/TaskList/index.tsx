@@ -1,20 +1,25 @@
+import { useAtom } from "jotai";
 import { borderListStyles, interactiveStyles } from "../../styles";
 import styles from "./styles.module.css";
 import classNames from "classnames";
-import { RecoilState, useRecoilState } from "recoil";
+import type { WritableAtom } from "jotai";
 
 export type StepHighlight = "boss" | "pinnacle" | "ascend";
 
 interface TaskItemProps {
   children?: React.ReactNode;
+<<<<<<< HEAD
   isCompletedState?: RecoilState<boolean>;
   highlight?: StepHighlight;
   onToggle?: (complete: boolean) => void;
+=======
+  isCompletedState?: WritableAtom<boolean, [boolean], void>;
+>>>>>>> upstream/main
 }
 
 function TaskListItem({ children, isCompletedState, highlight, onToggle }: TaskItemProps) {
   const [isCompleted, setIsCompleted] = isCompletedState
-    ? useRecoilState(isCompletedState)
+    ? useAtom(isCompletedState)
     : [undefined, undefined];
 
   return (
@@ -26,10 +31,14 @@ function TaskListItem({ children, isCompletedState, highlight, onToggle }: TaskI
         styles.listItem,
         {
           [styles.completed]: isCompleted,
+<<<<<<< HEAD
           [styles.highlightBoss]: highlight === "boss",
           [styles.highlightPinnacle]: highlight === "pinnacle",
           [styles.highlightAscend]: highlight === "ascend",
         }
+=======
+        },
+>>>>>>> upstream/main
       )}
       onClick={() => {
         if (setIsCompleted) {
