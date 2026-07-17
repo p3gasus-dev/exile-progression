@@ -1,9 +1,15 @@
+<<<<<<< HEAD
 import { Data } from "../../../../common/data";
 import { RouteData } from "../../../../common/route-processing/types";
 import { GameData } from "../../../../common/types";
 import { decodeBase64Url } from "../../utility";
 import { UniqueItem } from "../../state/unique-items";
 import pako from "pako";
+=======
+import { decodeBase64Url } from "../../utility";
+import { Data, type GameData, type RouteData } from "common";
+import { inflate } from "pako";
+>>>>>>> upstream/main
 
 // ─── PoB gem ID quirks ────────────────────────────────────────────────────────
 // https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/0d3bdf009c8bc9579eb8cffb5548f03c45e57373/src/Export/Scripts/skills.lua#L504
@@ -45,7 +51,12 @@ function MapGemId(gemId: string) {
 // ─── Decoding ─────────────────────────────────────────────────────────────────
 
 function decodePathOfBuildingCode(code: string) {
+<<<<<<< HEAD
   const buffer = pako.inflate(decodeBase64Url(code));
+=======
+  const buffer = inflate(decodeBase64Url(code));
+
+>>>>>>> upstream/main
   const decoder = new TextDecoder();
   const xmlString = decoder.decode(buffer);
   const parser = new DOMParser();
@@ -68,7 +79,7 @@ function processSkills(
   gemLinks: RouteData.GemLinkGroup[],
   parentElement: Element,
   parentTitle: string | undefined,
-  characterClass: string
+  characterClass: string,
 ) {
   const skillElements = Array.from(
     parentElement.getElementsByTagName("Skill")
@@ -91,7 +102,7 @@ function processSkills(
       if (attribute) {
         const gemId = MapGemId(attribute.value);
         const note = cleanPobText(
-          recentEmptySkillLabel || parentTitle || skillLabel || ""
+          recentEmptySkillLabel || parentTitle || skillLabel || "",
         );
         const gem: RouteData.RequiredGem = {
           id: gemId,
@@ -109,23 +120,23 @@ function processSkills(
     }
 
     const gemLinkTitle = cleanPobText(
-      parentTitle || recentEmptySkillLabel || "Default"
+      parentTitle || recentEmptySkillLabel || "Default",
     );
     if (primaryGemIds.length > 0)
       gemLinks.push({
         title: gemLinkTitle,
         primaryGems: primaryGemIds.map((x) =>
-          gemIdToGemLink(x, characterClass)
+          gemIdToGemLink(x, characterClass),
         ),
         secondaryGems: secondaryGemIds.map((x) =>
-          gemIdToGemLink(x, characterClass)
+          gemIdToGemLink(x, characterClass),
         ),
       });
     else if (secondaryGemIds.length > 0)
       gemLinks.push({
         title: gemLinkTitle,
         primaryGems: secondaryGemIds.map((x) =>
-          gemIdToGemLink(x, characterClass)
+          gemIdToGemLink(x, characterClass),
         ),
         secondaryGems: [],
       });
@@ -134,12 +145,12 @@ function processSkills(
 
 function gemIdToGemLink(
   gemId: GameData.Gem["id"],
-  characterClass: string
+  characterClass: string,
 ): RouteData.GemLink {
   const quests: RouteData.GemLink["quests"] = [];
   for (const quest of Object.values(Data.Quests)) {
     for (const [rewardOfferId, rewardOffer] of Object.entries(
-      quest.reward_offers
+      quest.reward_offers,
     )) {
       if (rewardOffer) {
         const vendor = rewardOffer.vendor[gemId];
@@ -284,7 +295,7 @@ export function processPob(pobCode: string): PobData | undefined {
         gemLinks,
         skillSetElement,
         skillSetElement.attributes.getNamedItem("title")?.value,
-        characterClass
+        characterClass,
       );
     }
   } else {
@@ -293,7 +304,7 @@ export function processPob(pobCode: string): PobData | undefined {
       gemLinks,
       doc.documentElement,
       undefined,
-      characterClass
+      characterClass,
     );
   }
 

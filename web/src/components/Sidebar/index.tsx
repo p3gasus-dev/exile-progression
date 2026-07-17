@@ -1,3 +1,4 @@
+import { useAtomValue } from "jotai";
 import { gemLinksSelector } from "../../state/gem-links";
 import { searchStringsSelector } from "../../state/search-strings";
 import { urlTreesSelector } from "../../state/tree/url-tree";
@@ -12,9 +13,13 @@ import React from "react";
 import { FaLink, FaListUl } from "react-icons/fa";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { TbHierarchy } from "react-icons/tb";
+<<<<<<< HEAD
 import { toast } from "react-toastify";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { useNavigate } from "react-router-dom";
+=======
+import flattenChildren from "react-keyed-flatten-children";
+>>>>>>> upstream/main
 
 export function Sidebar() {
   const [expand, setExpand] = useRecoilState(sidebarExpandedAtom);
@@ -59,6 +64,7 @@ export function Sidebar() {
         onActiveTab={setActiveTab}
         onToggleExpand={setExpand}
       />
+<<<<<<< HEAD
 
       {/* ── No build imported prompt ── */}
       {expand && !hasBuild && (
@@ -95,6 +101,29 @@ export function Sidebar() {
           </div>
         </>
       )}
+=======
+      {expand && <hr />}
+      <div
+        className={classNames(styles.contents, {
+          [styles.expand]: expand,
+        })}
+      >
+        {flattenChildren(
+          sections.map((v, i) => (
+            <>
+              {activeTab === -1 && i > 0 && <hr />}
+              <div
+                className={classNames(styles.content, {
+                  [styles.hidden]: activeTab !== i && activeTab !== -1,
+                })}
+              >
+                {v.content}
+              </div>
+            </>
+          )),
+        )}
+      </div>
+>>>>>>> upstream/main
     </div>
   );
 }
@@ -105,8 +134,14 @@ interface Section {
 }
 
 function useSections() {
+<<<<<<< HEAD
   const { urlTrees } = useRecoilValue(urlTreesSelector);
   const gemLinks = useRecoilValue(gemLinksSelector);
+=======
+  const searchStrings = useAtomValue(searchStringsSelector);
+  const urlTrees = useAtomValue(urlTreesSelector);
+  const gemLinks = useAtomValue(gemLinksSelector);
+>>>>>>> upstream/main
 
   return useMemo(() => {
     const sections: Section[] = [];
@@ -154,15 +189,36 @@ function Header({ expand, sections, onToggleExpand, onActiveTab }: HeaderProps) 
           {sections.map((v, i) => (
             <button
               key={i}
+<<<<<<< HEAD
               className={classNames(styles.tab, interactiveStyles.activeSecondary)}
               onClick={() => onActiveTab(i)}
+=======
+              className={classNames(
+                styles.tab,
+                interactiveStyles.activeSecondary,
+              )}
+              onClick={() => {
+                onActiveTab(i);
+              }}
+>>>>>>> upstream/main
             >
               {v.tab}
             </button>
           ))}
           <button
+<<<<<<< HEAD
             className={classNames(styles.tab, styles.all, interactiveStyles.activeSecondary)}
             onClick={() => onActiveTab(-1)}
+=======
+            className={classNames(
+              styles.tab,
+              styles.all,
+              interactiveStyles.activeSecondary,
+            )}
+            onClick={() => {
+              onActiveTab(-1);
+            }}
+>>>>>>> upstream/main
           >
             <FaListUl className={classNames("inlineIcon")} />
             All

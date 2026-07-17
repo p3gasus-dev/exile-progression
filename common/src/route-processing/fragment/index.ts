@@ -1,10 +1,9 @@
-import { RouteState } from "..";
-import { Data } from "../../data";
-import { GameData } from "../../types";
-import { Pattern, matchPatterns } from "../patterns";
-import { ScopedLogger } from "../scoped-logger";
-import { Language } from "./language";
-import { Fragments } from "./types";
+import { Data } from "../../data.js";
+import type { Fragments, GameData } from "../../types.js";
+import { type RouteState } from "../index.js";
+import { type Pattern, matchPatterns } from "../patterns.js";
+import { ScopedLogger } from "../scoped-logger.js";
+import type { Language } from "./language.js";
 
 type RawFragment = string[];
 
@@ -12,7 +11,7 @@ const EvaluateLookup: Record<
   Language.Fragment,
   (
     rawFragment: RawFragment,
-    { state, logger }: ParseContext
+    { state, logger }: ParseContext,
   ) => string | EvaluateResult
 > = {
   ["kill"]: EvaluateKill,
@@ -80,7 +79,7 @@ const FRAGMENT_PATTERNS: Pattern<ParseContext>[] = [
 export function parseFragments(
   text: string,
   state: RouteState,
-  logger: ScopedLogger
+  logger: ScopedLogger,
 ) {
   const context: ParseContext = {
     state,
@@ -113,7 +112,7 @@ interface EvaluateResult {
 
 function EvaluateKill(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
   const bossName = rawFragment[1];
@@ -139,7 +138,7 @@ function EvaluateKill(
 
 function EvaluateArena(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  {}: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
   return {
@@ -152,7 +151,7 @@ function EvaluateArena(
 
 function EvaluateArea(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  {}: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
 
@@ -169,7 +168,7 @@ function EvaluateArea(
 
 function EvaluateEnter(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state, logger }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
 
@@ -191,7 +190,7 @@ function EvaluateEnter(
 
 function EvaluateLogout(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 1) return ERROR_INVALID_FORMAT;
 
@@ -209,7 +208,7 @@ function EvaluateLogout(
 
 function EvaluateWaypoint(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state, logger }: ParseContext,
 ): string | EvaluateResult {
   {
     if (rawFragment.length != 1 && rawFragment.length != 2)
@@ -251,7 +250,7 @@ function EvaluateWaypoint(
 
 function EvaluateGetWaypoint(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state, logger }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 1) return ERROR_INVALID_FORMAT;
 
@@ -272,7 +271,7 @@ function EvaluateGetWaypoint(
 
 function EvaluatePortal(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
 
@@ -351,20 +350,45 @@ function EvaluateQuest(
 
 function EvaluateQuestText(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state, logger }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
   return {
     fragment: {
+<<<<<<< HEAD:common/route-processing/fragment/index.ts
       type: "quest_text",
       value: rawFragment[1],
+=======
+      type: "reward_quest",
+      item: rawFragment[1],
+    },
+  };
+}
+
+function EvaluateVendorReward(
+  rawFragment: RawFragment,
+  { state, logger }: ParseContext,
+): string | EvaluateResult {
+  if (rawFragment.length != 2 && rawFragment.length != 3)
+    return ERROR_INVALID_FORMAT;
+
+  const currentArea = Data.Areas[state.currentAreaId];
+  if (!currentArea.is_town_area)
+    logger.warn("reward_vendor used outside of town");
+
+  return {
+    fragment: {
+      type: "reward_vendor",
+      item: rawFragment[1],
+      cost: rawFragment.length == 3 ? rawFragment[2] : undefined,
+>>>>>>> upstream/main:common/src/route-processing/fragment/index.ts
     },
   };
 }
 
 function EvaluateGeneric(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  {}: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
   return {
@@ -432,7 +456,7 @@ function EvaluateAscend(
 
 function EvaluateCrafting(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  { state, logger }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length > 2) return ERROR_INVALID_FORMAT;
 
@@ -459,7 +483,7 @@ function EvaluateCrafting(
 
 function EvaluateDirection(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  {}: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
 
@@ -479,9 +503,69 @@ function EvaluateDirection(
   };
 }
 
+<<<<<<< HEAD:common/route-processing/fragment/index.ts
 function EvaluateQuestReward(
+=======
+function EvaluateQuest(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  {}: ParseContext,
+): string | EvaluateResult {
+  {
+    if (rawFragment.length < 2) return ERROR_INVALID_FORMAT;
+
+    const questId = rawFragment[1];
+    const quest = Data.Quests[questId];
+    if (!quest) return "invalid quest id";
+
+    let rewardOfferIds;
+    if (rawFragment.length == 2) {
+      rewardOfferIds = Object.keys(quest.reward_offers);
+    } else {
+      rewardOfferIds = [];
+      for (let i = 2; i < rawFragment.length; i++) {
+        rewardOfferIds.push(rawFragment[i]);
+      }
+    }
+
+    return {
+      fragment: {
+        type: "quest",
+        questId: rawFragment[1],
+        rewardOffers: rewardOfferIds,
+      },
+    };
+  }
+}
+
+function EvaluateQuestText(
+  rawFragment: RawFragment,
+  {}: ParseContext,
+): string | EvaluateResult {
+  if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
+  return {
+    fragment: {
+      type: "quest_text",
+      value: rawFragment[1],
+    },
+  };
+}
+
+function EvaluateTrial(
+  rawFragment: RawFragment,
+  {}: ParseContext,
+): string | EvaluateResult {
+  if (rawFragment.length != 1) return ERROR_INVALID_FORMAT;
+  return {
+    fragment: {
+      type: "trial",
+    },
+  };
+}
+
+function EvaluateAscend(
+>>>>>>> upstream/main:common/src/route-processing/fragment/index.ts
+  rawFragment: RawFragment,
+  { state, logger }: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length != 2) return ERROR_INVALID_FORMAT;
 
@@ -519,7 +603,7 @@ function EvaluateVendorReward(
 
 function EvaluateCopy(
   rawFragment: RawFragment,
-  { state, logger }: ParseContext
+  {}: ParseContext,
 ): string | EvaluateResult {
   if (rawFragment.length <= 1) return ERROR_INVALID_FORMAT;
 
@@ -527,6 +611,7 @@ function EvaluateCopy(
     fragment: {
       type: "copy",
       text: rawFragment.slice(1).join(""),
+      side: "head",
     },
   };
 }

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Data } from "../../../../common/data";
 import { RouteData } from "../../../../common/route-processing/types";
 import { gemProgressSelectorFamily } from "../../state/gem-progress";
@@ -13,6 +14,12 @@ import { MdAddCircleOutline } from "react-icons/md";
 const GEM_OPTIONS = Object.entries(Data.Gems)
   .map(([id, gem]) => ({ id, name: gem.name }))
   .sort((a, b) => a.name.localeCompare(b.name));
+=======
+import { gemProgressFamily } from "../../state/gem-progress";
+import { GemEdit } from "../GemEdit";
+import { TaskList, type TaskListProps } from "../TaskList";
+import type { RouteData } from "common";
+>>>>>>> upstream/main
 
 interface GemEditFormProps {
   requiredGems: RouteData.RequiredGem[];
@@ -39,7 +46,7 @@ export function GemEditForm({ requiredGems, onUpdate }: GemEditFormProps) {
   for (let i = 0; i < workingGems.length; i++) {
     const requiredGem = workingGems[i];
     taskItems.push({
-      isCompletedState: gemProgressSelectorFamily(requiredGem.id),
+      isCompletedState: gemProgressFamily(requiredGem.id),
       children: (
         <GemEdit
           onMoveTop={() => {

@@ -1,45 +1,56 @@
-import { persistentStorageEffect } from ".";
-import { RouteData } from "../../../common/route-processing/types";
-import { NO_MIGRATORS, getPersistent } from "../utility";
-import { DefaultValue, atom, selector } from "recoil";
+import { atomWithStorage, RESET } from "jotai/utils";
+import { versionedStorage } from ".";
+import { globImportLazy } from "../utility";
+import { type RouteData } from "common";
+import { atom } from "jotai";
 
 const ROUTE_PROGRESS_VERSION = 1;
 
+export const RouteSourceLookup = globImportLazy<string>(
+  import.meta.glob("/../common/data/routes/*.txt", {
+    query: "?raw",
+    import: "default",
+  }),
+  (key) => /.*\/(.*?).txt$/.exec(key)![1],
+  (value) => value,
+);
+
 async function loadDefaultRouteFiles() {
-  const [{ Data }, { getRouteFiles }] = await Promise.all([
-    import("../../../common/data"),
-    import("../../../common/route-processing"),
-  ]);
+  const { getRouteFiles } = await import("common");
 
   const routeSources = await Promise.all([
-    Data.RouteSourceLookup["./routes/act-1.txt"],
-    Data.RouteSourceLookup["./routes/act-2.txt"],
-    Data.RouteSourceLookup["./routes/act-3.txt"],
-    Data.RouteSourceLookup["./routes/act-4.txt"],
-    Data.RouteSourceLookup["./routes/act-5.txt"],
-    Data.RouteSourceLookup["./routes/act-6.txt"],
-    Data.RouteSourceLookup["./routes/act-7.txt"],
-    Data.RouteSourceLookup["./routes/act-8.txt"],
-    Data.RouteSourceLookup["./routes/act-9.txt"],
-    Data.RouteSourceLookup["./routes/act-10.txt"],
+    RouteSourceLookup["act-1"],
+    RouteSourceLookup["act-2"],
+    RouteSourceLookup["act-3"],
+    RouteSourceLookup["act-4"],
+    RouteSourceLookup["act-5"],
+    RouteSourceLookup["act-6"],
+    RouteSourceLookup["act-7"],
+    RouteSourceLookup["act-8"],
+    RouteSourceLookup["act-9"],
+    RouteSourceLookup["act-10"],
   ]);
 
   return getRouteFiles(routeSources);
 }
 
-const routeFilesAtom = atom<RouteData.RouteFile[] | null>({
-  key: "routeFilesAtom",
-  default: getPersistent("route-files", ROUTE_PROGRESS_VERSION, NO_MIGRATORS),
-  effects: [persistentStorageEffect("route-files", ROUTE_PROGRESS_VERSION)],
-});
+const routeFilesAtom = atomWithStorage<RouteData.RouteFile[] | null>(
+  "route-files",
+  null,
+  versionedStorage(ROUTE_PROGRESS_VERSION),
+);
 
-export const routeFilesSelector = selector<RouteData.RouteFile[]>({
-  key: "routeFilesSelector",
-  get: ({ get }) => {
-    return get(routeFilesAtom) || loadDefaultRouteFiles();
+export const routeFilesSelector = atom(
+  async (get) => {
+    const data = get(routeFilesAtom);
+
+    if (data === null) {
+      return await loadDefaultRouteFiles();
+    }
+
+    return data;
   },
-  set: ({ set }, newValue) => {
-    if (newValue instanceof DefaultValue) set(routeFilesAtom, null);
-    else set(routeFilesAtom, newValue);
+  (_get, set, value: RouteData.RouteFile[] | typeof RESET) => {
+    set(routeFilesAtom, value);
   },
-});
+);
