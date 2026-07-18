@@ -1,16 +1,16 @@
+import { useAtomValue } from "jotai";
 import { FragmentStep } from "../../components/FragmentStep";
 import { GemReward } from "../../components/ItemReward";
 import { SectionHolder } from "../../components/SectionHolder";
 import { Sidebar } from "../../components/Sidebar";
-import { TaskListProps } from "../../components/TaskList";
-import { gemProgressSelectorFamily } from "../../state/gem-progress";
+import type { TaskListProps } from "../../components/TaskList";
+import { gemProgressFamily } from "../../state/gem-progress";
 import { routeSelector } from "../../state/route";
-import { routeProgressSelectorFamily } from "../../state/route-progress";
-import { ReactNode } from "react";
-import { useRecoilValue } from "recoil";
+import { routeProgressFamily } from "../../state/route-progress";
+import type { ReactNode } from "react";
 
 export default function RoutesContainer() {
-  const route = useRecoilValue(routeSelector);
+  const route = useAtomValue(routeSelector);
 
   const items: ReactNode[] = [];
   for (let sectionIndex = 0; sectionIndex < route.length; sectionIndex++) {
@@ -23,8 +23,8 @@ export default function RoutesContainer() {
       if (step.type == "fragment_step")
         taskItems.push({
           key: stepIndex,
-          isCompletedState: routeProgressSelectorFamily(
-            [sectionIndex, stepIndex].toString()
+          isCompletedState: routeProgressFamily(
+            [sectionIndex, stepIndex].toString(),
           ),
           children: <FragmentStep key={stepIndex} step={step} />,
         });
@@ -32,7 +32,7 @@ export default function RoutesContainer() {
       if (step.type == "gem_step")
         taskItems.push({
           key: step.requiredGem.id,
-          isCompletedState: gemProgressSelectorFamily(step.requiredGem.id),
+          isCompletedState: gemProgressFamily(step.requiredGem.id),
           children: (
             <GemReward
               key={taskItems.length}
@@ -45,7 +45,11 @@ export default function RoutesContainer() {
     }
 
     items.push(
-      <SectionHolder key={sectionIndex} name={section.name} items={taskItems} />
+      <SectionHolder
+        key={sectionIndex}
+        name={section.name}
+        items={taskItems}
+      />,
     );
   }
 

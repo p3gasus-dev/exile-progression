@@ -1,8 +1,15 @@
+<<<<<<< HEAD
 import { useClearGemProgress } from "../../state/gem-progress";
 import { useClearRouteProgress } from "../../state/route-progress";
 import { useClearCollapseProgress } from "../../state/section-collapse";
 import { useClearVoidstoneProgress } from "../../state/voidstone-progress";
 import { useClearChallengeStepProgress } from "../../state/challenge-progress";
+=======
+import { useAtomValue } from "jotai";
+import { pobCodeAtom } from "../../state/pob-code";
+import { routeSelector } from "../../state/route";
+import { routeFilesSelector } from "../../state/route-files";
+>>>>>>> upstream/main
 import { borderListStyles, interactiveStyles } from "../../styles";
 import { trackEvent } from "../../utility/telemetry";
 import styles from "./styles.module.css";
@@ -19,7 +26,16 @@ import {
   FaTrophy,
   FaUndoAlt,
 } from "react-icons/fa";
+<<<<<<< HEAD
 import { useNavigate, useLocation } from "react-router-dom";
+=======
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useAtomCallback } from "jotai/utils";
+import { gemProgressFamily } from "../../state/gem-progress";
+import { routeProgressFamily } from "../../state/route-progress";
+import { sectionCollapseFamily } from "../../state/section-collapse";
+>>>>>>> upstream/main
 
 interface NavbarItemProps {
   label: string;
@@ -55,6 +71,7 @@ export function Navbar({}: NavbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
+<<<<<<< HEAD
   const clearRouteProgress = useClearRouteProgress();
   const clearGemProgress = useClearGemProgress();
   const clearCollapseProgress = useClearCollapseProgress();
@@ -67,6 +84,26 @@ export function Navbar({}: NavbarProps) {
   };
 
   const isActive = (path: string) => location.pathname === path;
+=======
+  const clipboardRoute = useAtomCallback(async (get) => {
+    const route = await get(routeSelector);
+    const pobCode = get(pobCodeAtom);
+
+    const output =
+      pobCode === null
+        ? [...route, `pob-code:none`]
+        : [...route, `pob-code:${pobCode}`];
+    navigator.clipboard.writeText(JSON.stringify(output));
+  });
+
+  const reset = useAtomCallback((_get, set) => {
+    set(routeProgressFamily.clear);
+    set(gemProgressFamily.clear);
+    set(sectionCollapseFamily.clear);
+  });
+
+  const routeFiles = useAtomValue(routeFilesSelector);
+>>>>>>> upstream/main
 
   return (
     <div
@@ -79,7 +116,14 @@ export function Navbar({}: NavbarProps) {
         <button onClick={() => setNavExpand(!navExpand)}>
           <FaBars
             aria-label="Menu"
+<<<<<<< HEAD
             className={classNames(styles.navIcon, interactiveStyles.activePrimary)}
+=======
+            className={classNames(
+              styles.navIcon,
+              interactiveStyles.activePrimary,
+            )}
+>>>>>>> upstream/main
             display="block"
           />
         </button>
@@ -138,11 +182,15 @@ export function Navbar({}: NavbarProps) {
               expand={navExpand}
               icon={<FaUndoAlt className="inlineIcon" />}
               onClick={() => {
+<<<<<<< HEAD
                 clearRouteProgress();
                 clearGemProgress();
                 clearCollapseProgress();
                 clearVoidstoneProgress();
                 clearChallengeProgress();
+=======
+                reset();
+>>>>>>> upstream/main
                 setNavExpand(false);
               }}
             />
@@ -151,6 +199,7 @@ export function Navbar({}: NavbarProps) {
               expand={navExpand}
               icon={<FaGithub className="inlineIcon" />}
               onClick={() => {
+<<<<<<< HEAD
                 trackEvent({
 				  name: "github",
 				 });
@@ -158,6 +207,25 @@ export function Navbar({}: NavbarProps) {
                   "https://github.com/p3gasus-dev/exile-progression",
                   "_blank"
                 );
+=======
+                clipboardRoute();
+                trackEvent({ name: "3rd-Party Export" });
+                toast.success("Exported to Clipboard");
+                setNavExpand(false);
+              }}
+            />
+            <NavbarItem
+              label="Project on Github"
+              expand={navExpand}
+              icon={<FaGithub className={classNames("inlineIcon")} />}
+              onClick={() => {
+                window
+                  .open(
+                    "https://github.com/HeartofPhos/exile-leveling",
+                    "_blank",
+                  )
+                  ?.focus();
+>>>>>>> upstream/main
                 setNavExpand(false);
               }}
             />
