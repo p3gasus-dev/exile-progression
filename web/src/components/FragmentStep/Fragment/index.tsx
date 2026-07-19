@@ -1,11 +1,9 @@
-import { Data } from "../../../../../common/data";
-import { Fragments } from "../../../../../common/route-processing/fragment/types";
-import { GameData } from "../../../../../common/types";
 import { CopyToClipboard } from "../../CopyToClipboard";
 import { InlineFakeBlock } from "../../InlineFakeBlock";
 import { ItemReward } from "../../ItemReward";
 import styles from "./styles.module.css";
 import classNames from "classnames";
+import { Data, type Fragments, type GameData } from "common";
 import React from "react";
 import {
   BsArrowDownLeftSquare,
@@ -300,6 +298,7 @@ export function Fragment(
     case "dir":
       return [DirectionComponent(fragment.dirIndex), null];
     case "copy":
+<<<<<<< HEAD
       return [<CopyToClipboard text={fragment.text} />, null];
     case "map_white":
       return [<span className={classNames(styles.mapWhite)}>{fragment.value}</span>, null];
@@ -311,6 +310,24 @@ export function Fragment(
       return [<span className={classNames(styles.mapGuardian)}>{fragment.value}</span>, null];
     case "map_pinnacle":
       return [<span className={classNames(styles.mapPinnacle)}>{fragment.value}</span>, null];
+=======
+      let output: [React.ReactNode | null, React.ReactNode | null] = [
+        null,
+        null,
+      ];
+
+      const node = <CopyToClipboard text={fragment.text} />;
+      switch (fragment.side) {
+        case "head":
+          output[0] = node;
+          break;
+        case "tail":
+          output[1] = node;
+          break;
+      }
+
+      return output;
+>>>>>>> upstream/main
   }
 
   return [<>{`unmapped: ${JSON.stringify(fragment)}`}</>, null];
