@@ -1,7 +1,5 @@
-import { persistentStorageEffect } from ".";
-import { NO_MIGRATORS, getPersistent } from "../utility";
-import { DefaultValue } from "recoil";
-import { atom, selector } from "recoil";
+import { atomWithStorage } from "jotai/utils";
+import { versionedStorage } from ".";
 
 export interface Config {
   gemsOnly: boolean;
@@ -15,6 +13,7 @@ export interface Config {
 
 const CONFIG_VERSION = 0;
 
+<<<<<<< HEAD
 const configAtom = atom<Config | null>({
   key: "configAtom",
   default: getPersistent("config", CONFIG_VERSION, NO_MIGRATORS),
@@ -36,9 +35,13 @@ export const configSelector = selector<Config>({
       sortChallengesByDifficulty: value.sortChallengesByDifficulty ?? false,
       showChallengeHints: value.showChallengeHints ?? false,
     };
+=======
+export const configSelector = atomWithStorage<Config>(
+  "config",
+  {
+    gemsOnly: false,
+    showSubsteps: true,
+>>>>>>> upstream/main
   },
-  set: ({ set }, newValue) => {
-    const value = newValue instanceof DefaultValue ? null : newValue;
-    set(configAtom, value);
-  },
-});
+  versionedStorage(CONFIG_VERSION),
+);

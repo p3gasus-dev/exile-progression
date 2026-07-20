@@ -1,96 +1,96 @@
-import { RouteData } from "../../../common/route-processing/types";
+import { atom } from "jotai";
 import { buildDataSelector } from "./build-data";
 import { configSelector } from "./config";
 import { requiredGemsSelector } from "./gem";
 import { routeFilesSelector } from "./route-files";
-import { selector } from "recoil";
+import type { RouteData } from "common";
 
-const baseRouteSelector = selector({
-  key: "baseRouteSelector",
-  get: async ({ get }) => {
-    const { initializeRouteState, parseRoute } = await import(
-      "../../../common/route-processing"
-    );
+const baseRouteSelector = atom(async (get) => {
+  const { initializeRouteState, parseRoute } = await import("common");
 
+<<<<<<< HEAD
     const routeFiles = get(routeFilesSelector);
     const buildData = get(buildDataSelector);
     const config = get(configSelector);
+=======
+  const routeFiles = await get(routeFilesSelector);
+  const buildData = await get(buildDataSelector);
+>>>>>>> upstream/main
 
-    const routeState = initializeRouteState();
+  const routeState = initializeRouteState();
 
-    if (buildData == null || buildData.leagueStart)
-      routeState.preprocessorDefinitions.add("LEAGUE_START");
+  if (buildData == null || buildData.leagueStart)
+    routeState.preprocessorDefinitions.add("LEAGUE_START");
 
+<<<<<<< HEAD
     if (config.showCraftingRecipes)
       routeState.preprocessorDefinitions.add("SHOW_CRAFTING_RECIPES");
 
     if (buildData == null || buildData.library)
       routeState.preprocessorDefinitions.add("LIBRARY");
+=======
+  if (buildData == null || buildData.library)
+    routeState.preprocessorDefinitions.add("LIBRARY");
+>>>>>>> upstream/main
 
-    const bandit = buildData?.bandit || "None";
-    switch (bandit) {
-      case "None":
-        routeState.preprocessorDefinitions.add("BANDIT_KILL");
-        break;
-      case "Oak":
-        routeState.preprocessorDefinitions.add("BANDIT_OAK");
-        break;
-      case "Kraityn":
-        routeState.preprocessorDefinitions.add("BANDIT_KRAITYN");
-        break;
-      case "Alira":
-        routeState.preprocessorDefinitions.add("BANDIT_ALIRA");
-        break;
-    }
+  const bandit = buildData?.bandit || "None";
+  switch (bandit) {
+    case "None":
+      routeState.preprocessorDefinitions.add("BANDIT_KILL");
+      break;
+    case "Oak":
+      routeState.preprocessorDefinitions.add("BANDIT_OAK");
+      break;
+    case "Kraityn":
+      routeState.preprocessorDefinitions.add("BANDIT_KRAITYN");
+      break;
+    case "Alira":
+      routeState.preprocessorDefinitions.add("BANDIT_ALIRA");
+      break;
+  }
 
-    return parseRoute(routeFiles, routeState);
-  },
+  return parseRoute(routeFiles, routeState);
 });
 
-export const routeSelector = selector({
-  key: "routeSelector",
-  get: async ({ get }) => {
-    const { buildGemSteps, findCharacterGems } = await import(
-      "../../../common/route-processing/gems"
-    );
+export const routeSelector = atom(async (get) => {
+  const { buildGemSteps, findCharacterGems, Data } = await import("common");
 
-    const baseRoute = get(baseRouteSelector);
-    const buildData = get(buildDataSelector);
-    const settings = get(configSelector);
-    const requiredGems = get(requiredGemsSelector);
+  const baseRoute = await get(baseRouteSelector);
+  const buildData = get(buildDataSelector);
+  const settings = get(configSelector);
+  const requiredGems = get(requiredGemsSelector);
 
-    if (requiredGems.length == 0) return baseRoute;
+  if (requiredGems.length == 0) return baseRoute;
 
-    const route: RouteData.Route = [];
-    const questGems: Set<number> = new Set();
-    const vendorGems: Set<number> = new Set();
+  const route: RouteData.Route = [];
+  const questGems: Set<number> = new Set();
+  const vendorGems: Set<number> = new Set();
 
-    findCharacterGems(buildData, requiredGems, questGems);
+  findCharacterGems(buildData, requiredGems, questGems);
 
-    for (const section of baseRoute) {
-      const buildSection: RouteData.Section = {
-        name: section.name,
-        steps: [],
-      };
+  for (const section of baseRoute) {
+    const buildSection: RouteData.Section = {
+      name: section.name,
+      steps: [],
+    };
 
-      for (const step of section.steps) {
-        const gemSteps: RouteData.GemStep[] = [];
+    for (const baseStep of section.steps) {
+      const gemSteps: RouteData.GemStep[] = [];
+      if (baseStep.type != "fragment_step") continue;
 
-        if (step.type == "fragment_step") {
-          for (const part of step.parts) {
-            if (typeof part !== "string" && part.type === "quest") {
-              gemSteps.push(
-                ...buildGemSteps(
-                  part,
-                  buildData,
-                  requiredGems,
-                  questGems,
-                  vendorGems
-                )
-              );
-            }
-          }
+      for (const part of baseStep.parts) {
+        if (typeof part !== "string" && part.type === "quest") {
+          gemSteps.push(
+            ...buildGemSteps(
+              part,
+              buildData,
+              requiredGems,
+              questGems,
+              vendorGems,
+            ),
+          );
         }
+<<<<<<< HEAD
 
         const isCraftingOnly =
           step.type === "fragment_step" &&
@@ -102,11 +102,34 @@ export const routeSelector = selector({
           (settings.gemsOnly && gemSteps.length === 0) ||
           (!settings.showCraftingRecipes && isCraftingOnly);
         if (!skipStep) buildSection.steps.push(step, ...gemSteps);
+=======
+>>>>>>> upstream/main
       }
 
-      if (buildSection.steps.length > 0) route.push(buildSection);
+      const skipStep = settings.gemsOnly && gemSteps.length === 0;
+      if (!skipStep) {
+        const searchString = gemSteps
+          .map((x) => Data.Gems[x.requiredGem.id].name)
+          .join("|");
+
+        let step;
+        if (searchString !== "") {
+          step = structuredClone(baseStep);
+          step.parts.push({
+            type: "copy",
+            text: `"${searchString}"`,
+            side: "tail",
+          });
+        } else {
+          step = baseStep;
+        }
+
+        buildSection.steps.push(step, ...gemSteps);
+      }
     }
 
-    return route;
-  },
+    if (buildSection.steps.length > 0) route.push(buildSection);
+  }
+
+  return route;
 });

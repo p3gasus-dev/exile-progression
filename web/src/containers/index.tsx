@@ -4,7 +4,7 @@ import { Navbar } from "../components/Navbar";
 import { pipe } from "../utility";
 import { withBlank } from "../utility/withBlank";
 import { withScrollRestoration } from "../utility/withScrollRestoration";
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, lazy, useEffect, type JSX } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { Route, Routes } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -17,12 +17,17 @@ const DashboardContainer = withBlank(lazy(() => import("./Dashboard")));
 // Route tab uses scroll restoration so the user returns to the right position
 const RouteContainer = pipe(
   withBlank,
+<<<<<<< HEAD
   withScrollRestoration
 )(lazy(() => import("./Route")));
 
 const CampaignContainer = withBlank(lazy(() => import("./Campaign")));
 const AtlasContainer = withBlank(lazy(() => import("./Atlas")));
 const ChallengesContainer = withBlank(lazy(() => import("./Challenges")));
+=======
+  withScrollRestoration,
+)(lazy(() => import("./Routes")));
+>>>>>>> upstream/main
 const BuildContainer = withBlank(lazy(() => import("./Build")));
 
 // ── App ───────────────────────────────────────────────────────────────────────
